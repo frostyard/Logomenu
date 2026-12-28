@@ -155,8 +155,10 @@ class LogoMenuMenuButton extends PanelMenu.Button {
             return Clutter.EVENT_STOP;
         }
 
-        // Older Shells still handle ordinary menu clicks in the parent's event handler.
-        return super.vfunc_event(event);
+        // Only older Shells implement the parent's event handler.
+        if (!this._clickGesture)
+            return super.vfunc_event(event);
+        return Clutter.EVENT_PROPAGATE;
     }
 
     _aboutThisDistro() {
