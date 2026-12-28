@@ -24,8 +24,8 @@ but are part of the fork's total divergence.
 ## Pinned commit
 
 snosi's `shared/download/image-checksums.json` pins
-`c194ee6b55f039bd8cf5071e89ea28a795d4e870`, the merge of the System Monitor
-change and the tip of this fork's `main`. Its extension code, metadata and
+`67184661da1d25e3e3fba7acfad1e434e3e92063`, a documentation-only update
+following the System Monitor change. Its extension code, metadata and
 schemas are the same as at `f069f28` ("fix: launch GNOME System Monitor
 from the menu again"), so the pinned commit shows "System Monitor" and
 launches `gnome-system-monitor` (see "Mission Center replaced by GNOME
@@ -59,7 +59,7 @@ earlier fork-only commits predate this merge and are not itemized here — see
 | `af89eab` | Add option for symbolic icon, add bold brew menu entry | Adds `Resources/frostyard-symbolic.svg` as an icon choice (Frostyard branding); adds a "Bold Brew" menu entry (`menu-button-bold-brew`, default `/usr/bin/bbrew-helper`), a Frostyard/uBlue-specific app. |
 | `7a13538` | fix: Correct command for bold brew | Changes the Bold Brew default from `/usr/bin/bbrew-helper` to `/usr/bin/ptyxis -s -T 'Bold Brew' -- /usr/bin/bbrew-helper` (runs it inside a titled Ptyxis terminal tab rather than directly). |
 | `a09c142` | chore: Update compiled schemas | Recompiles `schemas/gschemas.compiled`; no source change. |
-| `ae0ea46` | feat: Use symbolic icon by default | Flips `symbolic-icon` default to `true` and changes the icon-image default — the last extension change of these 12; the pinned commit `c194ee6` adds one more, `f069f28` (see "Mission Center replaced by GNOME System Monitor" below). |
+| `ae0ea46` | feat: Use symbolic icon by default | Flips `symbolic-icon` default to `true` and changes the icon-image default — the last extension change of these 12; the System Monitor merge `c194ee6` adds one more, `f069f28` (see "Mission Center replaced by GNOME System Monitor" below). |
 
 Frostyard additions in summary: a `frostyard.svg`/`frostyard-symbolic.svg`
 branded icon, and menu wiring for uBlue-adjacent tooling (Bazaar, Bold Brew,
@@ -89,11 +89,12 @@ most recently `0afd438` ("chore(metadata): bump version to 25.2",
 2026-09-28). Notably:
 
 - `e2a2034` "metadata: support GNOME 50" and `021e9d7` "version: bump
-  version to 25.0", which adds GNOME 51 — the fork's `metadata.json` still
+  version to 25.0", which adds GNOME 51 — the pinned `metadata.json`
   lists `"shell-version": ["46", "47", "48", "49"]` (`version` 36,
   `version-name` "24.2"), unchanged since the fork point; upstream's is now
   `["49", "50", "51"]` (`version` 45, `version-name` "25.2"). The fork has
-  not picked up GNOME Shell 50 or 51 support.
+  not picked up the upstream GNOME Shell 50 or 51 changes. The fork
+  now declares GNOME Shell 51 support independently; 50 remains unlisted.
 - `9c1872a` "fix(forcequit): port upstream GNOME 50 fixes and guard against
   killing the shell" — a Force Quit fix the fork lacks. The fork hides
   Force Quit by default (`93ed9bb`), but users can turn it on.
@@ -107,8 +108,7 @@ most recently `0afd438` ("chore(metadata): bump version to 25.2",
   version/metadata bumps with no functional content for Frostyard.
 
 No fork commit narrows or removes upstream's existing shell-version support;
-the gap is entirely upstream fixes and GNOME 50 and 51 support the fork has
-not replayed.
+the gap is upstream fixes and GNOME 50 support the fork has not replayed.
 
 ## Why the fork exists
 
