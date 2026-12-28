@@ -30,10 +30,11 @@ following the System Monitor change. Its extension code, metadata and
 schemas are the same as at `f069f28` ("fix: launch GNOME System Monitor
 from the menu again"), so the pinned commit shows "System Monitor" and
 launches `gnome-system-monitor` (see "Mission Center replaced by GNOME
-System Monitor" below). This pin landed in the same snosi change as the
-`gnome-system-monitor` package
-([frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280)): an
-image must not show a menu item whose program is missing. snosi's
+System Monitor" below). [frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280)
+added the `gnome-system-monitor` package and pinned `c194ee6` together so
+that the menu would not launch a missing program.
+[frostyard/snosi#1373](https://github.com/frostyard/snosi/pull/1373) moved
+the pin to `67184661`. snosi's
 `check-dependencies` workflow opens a pin update to the newest commit on
 `main`; it needs no tag or release. snosi's
 `shared/snow/scripts/build/logomenu.chroot` extracts the whole source archive into
@@ -98,8 +99,10 @@ The fork adapts some of these fixes without merging the upstream commits:
 - `9c1872a` "fix(forcequit): port upstream GNOME 50 fixes and guard against
   killing the shell" — adapted in the fork. Force Quit uses Shell 51's
   actor cursor API when available and the older display cursor API otherwise.
-  It releases the modal grab on exit or disable and skips shell and desktop
-  windows. Force Quit is still hidden by default (`93ed9bb`).
+  It releases the modal grab on exit or disable and ignores shell, desktop
+  and dock windows and windows without a known process. The obsolete
+  `display_module.js` was removed. Force Quit is still hidden by default
+  (`93ed9bb`).
 - `b8f5bac` "menu click type to open activities not working" and `aab9ae4`
   "fix issue with clickGesture null" — adapted in the fork. The configured
   Activities click (middle by default) takes precedence over opening the menu,
@@ -112,6 +115,13 @@ The fork adapts some of these fixes without merging the upstream commits:
 
 The fork keeps the Shell versions it already declared. It does not claim
 upstream's GNOME 50 support or include all other upstream fixes.
+
+## Fork-only CI
+
+The fork adds `.github/workflows/ci.yml` to provide the check required by
+Frostyard's pull request gate. It builds the extension package and verifies
+that strict schema compilation matches the committed `gschemas.compiled`.
+This workflow is the sole exception to the rule against new `.github/` files.
 
 ## Why the fork exists
 
@@ -141,10 +151,13 @@ upstream. The README standard
 ([ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md),
 [spec](https://github.com/frostyard/core/blob/main/docs/specs/readme.md))
 asks a fork only for 1 line at the top of `README.md` that links this file.
-Do not add baseline files here (`AGENTS.md`, `docs/`, `mise.toml`, new
+Do not add baseline files here (`AGENTS.md`, `docs/`, `mise.toml`, or new
 files in `.github/`): they diverge from upstream, and snosi's build extracts
 the whole tree into the image's extension directory, so they would ship to
-users.
+users. The only exception is `.github/workflows/ci.yml`, which supplies the
+CI check required by the pull request gate. When snosi moves the pin to
+include this workflow, that pin update should exclude `.github/` from the
+image's extension directory.
 
 ## Keeping this file current
 
