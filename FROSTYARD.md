@@ -8,11 +8,12 @@ actions. Snow (via snosi) builds this extension from a pinned commit of this for
 
 The shared base with upstream is commit `fd37eb3331e87307c4f44440016af6eefa937d27`
 ("Merge pull request #114 from Nixie24/main", 2026-02-13) — the merge-base of
-Frostyard's `main` and upstream's `main`. Frostyard's divergence did not begin
-there, though: `git log origin/main --not upstream/main` lists the fork-only
-commits: 22 up to `ae0ea46`; then documentation-only commits from `a3c8baa`
-(which adds this document) to `8927224`; then the System Monitor change (see
-"Mission Center replaced by GNOME System Monitor" below). Of the
+the snosi-pinned commit and upstream's `main`. Frostyard's divergence did not
+begin there, though: `git log 6718466 --not upstream/main` lists the fork-only
+commits through the pin: 22 up to `ae0ea46`; then documentation-only commits
+from `a3c8baa` (which adds this document) to `8927224`; then the System Monitor
+change and its documentation update. The GNOME Shell 51 support changes are
+later than this pin, not part of the Snow build that uses it. Of the
 22, ten precede the `39f262e` merge listed below (early menu
 additions such as ChairLift, Distroshelf, Warehouse, Intune/Edge/VSCode
 options, and a compiled-schema commit), then `39f262e` re-merges the upstream
@@ -84,31 +85,33 @@ menu-button-system-monitor`) when snosi removes the helper.
 
 ## How far upstream has moved
 
-Since the fork point, upstream added 21 further commits the fork lacks,
-most recently `0afd438` ("chore(metadata): bump version to 25.2",
-2026-09-28). Notably:
+Since the fork point, upstream added 21 commits not in the fork's history,
+through `0afd438` ("chore(metadata): bump version to 25.2", 2026-09-28).
+The fork adapts some of these fixes without merging the upstream commits:
 
 - `e2a2034` "metadata: support GNOME 50" and `021e9d7` "version: bump
   version to 25.0", which adds GNOME 51 — the pinned `metadata.json`
   lists `"shell-version": ["46", "47", "48", "49"]` (`version` 36,
   `version-name` "24.2"), unchanged since the fork point; upstream's is now
-  `["49", "50", "51"]` (`version` 45, `version-name` "25.2"). The fork has
-  not picked up the upstream GNOME Shell 50 or 51 changes. The fork
-  now declares GNOME Shell 51 support independently; 50 remains unlisted.
+  `["49", "50", "51"]` (`version` 45, `version-name` "25.2"). The fork adds
+  `51` without removing `46`–`49`; `50` remains unlisted and untested.
 - `9c1872a` "fix(forcequit): port upstream GNOME 50 fixes and guard against
-  killing the shell" — a Force Quit fix the fork lacks. The fork hides
-  Force Quit by default (`93ed9bb`), but users can turn it on.
+  killing the shell" — adapted in the fork. Force Quit uses Shell 51's
+  actor cursor API when available and the older display cursor API otherwise.
+  It releases the modal grab on exit or disable and skips shell and desktop
+  windows. Force Quit is still hidden by default (`93ed9bb`).
 - `b8f5bac` "menu click type to open activities not working" and `aab9ae4`
-  "fix issue with clickGesture null" — two functional bug fixes the fork
-  lacks.
+  "fix issue with clickGesture null" — adapted in the fork. The configured
+  Activities click (middle by default) takes precedence over opening the menu,
+  including on Shells without the panel button's `ClickGesture`.
 - `46c15fd` "fix ego concern with disable" — an extensions.gnome.org
   compliance fix the fork lacks.
 - `be13867`/`6448db6` — a new CachyOS logo added upstream.
 - Several translation-only commits (Swedish, Polish, Georgian) and
   version/metadata bumps with no functional content for Frostyard.
 
-No fork commit narrows or removes upstream's existing shell-version support;
-the gap is upstream fixes and GNOME 50 support the fork has not replayed.
+The fork keeps the Shell versions it already declared. It does not claim
+upstream's GNOME 50 support or include all other upstream fixes.
 
 ## Why the fork exists
 
@@ -121,8 +124,9 @@ issue or discussion is on record. Unknown, not guessed.
 Frostyard-specific app wiring, branding and default changes (the 22 fork-only
 commits through `ae0ea46`, 12 of them itemized above), none of which touch
 `metadata.json` or shell-version support, so they are low-risk to replay on
-top of a newer upstream commit once someone verifies behavior under GNOME
-50 and 51. Switching Snow to unmodified upstream is not recommended now: upstream
+top of a newer upstream commit once someone verifies the rebased extension
+on the Shell versions Snow ships. Switching Snow to unmodified upstream is not
+recommended now: upstream
 has none of the Frostyard menu entries the fork currently ships (Bold Brew,
 Bazaar branding, Ptyxis, Azure VPN wiring), so switching
 would drop functionality Snow currently ships.

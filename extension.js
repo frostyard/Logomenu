@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -59,8 +60,9 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         this._settings.connectObject('changed::menu-button-bold-brew', () => this._displayMenuItems(), this);
         this._displayMenuItems();
 
-        // bind middle click option to toggle overview
-        this.connect('button-press-event', this._buttonPressEvent.bind(this));
+        // GNOME 50+ otherwise consumes pointer events in the parent's ClickGesture.
+        this._clickGesture?.set_enabled(false);
+        this.connect('destroy', () => this._selection?.stop());
     }
 
     _addItem(item) {
@@ -138,13 +140,23 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         this._addItem(new MenuItem(_('About My System'), () => this._aboutThisDistro()));
     }
 
-    _buttonPressEvent(actor, event) {
-        // left click === 1, middle click === 2, right click === 3
-        const clickType = this._settings.get_int('menu-button-icon-click-type');
-        if (event.get_button() === clickType) {
+    vfunc_event(event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_PRESS &&
+            event.get_button() === this._settings.get_int('menu-button-icon-click-type')) {
             this.menu.close();
-            Main.overview.toggle();
+            this._overviewToggle();
+            return Clutter.EVENT_STOP;
         }
+
+        if (this._clickGesture &&
+            (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN)) {
+            this.menu?.toggle();
+            return Clutter.EVENT_STOP;
+        }
+
+        // Older Shells still handle ordinary menu clicks in the parent's event handler.
+        return super.vfunc_event(event);
     }
 
     _aboutThisDistro() {
@@ -195,7 +207,9 @@ class LogoMenuMenuButton extends PanelMenu.Button {
     }
 
     _forceQuit() {
-        new Selection.SelectionWindow();
+        this._selection?.stop();
+        this._selection = new Selection.SelectionWindow();
+        this._selection.connect('stop', () => { this._selection = null; });
     }
 
     _openNautilus() {
