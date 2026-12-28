@@ -8,11 +8,12 @@ actions. Snow (via snosi) builds this extension from a pinned commit of this for
 
 The shared base with upstream is commit `fd37eb3331e87307c4f44440016af6eefa937d27`
 ("Merge pull request #114 from Nixie24/main", 2026-02-13) — the merge-base of
-Frostyard's `main` and upstream's `main`. Frostyard's divergence did not begin
-there, though: `git log origin/main --not upstream/main` lists the fork-only
-commits: 22 up to `ae0ea46`; then documentation-only commits from `a3c8baa`
-(which adds this document) to `8927224`; then the System Monitor change (see
-"Mission Center replaced by GNOME System Monitor" below). Of the
+the snosi-pinned commit and upstream's `main`. Frostyard's divergence did not
+begin there, though: `git log 6718466 --not upstream/main` lists the fork-only
+commits through the pin: 22 up to `ae0ea46`; then documentation-only commits
+from `a3c8baa` (which adds this document) to `8927224`; then the System Monitor
+change and its documentation update. The GNOME Shell 51 support changes are
+later than this pin, not part of the Snow build that uses it. Of the
 22, ten precede the `39f262e` merge listed below (early menu
 additions such as ChairLift, Distroshelf, Warehouse, Intune/Edge/VSCode
 options, and a compiled-schema commit), then `39f262e` re-merges the upstream
@@ -24,15 +25,16 @@ but are part of the fork's total divergence.
 ## Pinned commit
 
 snosi's `shared/download/image-checksums.json` pins
-`c194ee6b55f039bd8cf5071e89ea28a795d4e870`, the merge of the System Monitor
-change and the tip of this fork's `main`. Its extension code, metadata and
+`67184661da1d25e3e3fba7acfad1e434e3e92063`, a documentation-only update
+following the System Monitor change. Its extension code, metadata and
 schemas are the same as at `f069f28` ("fix: launch GNOME System Monitor
 from the menu again"), so the pinned commit shows "System Monitor" and
 launches `gnome-system-monitor` (see "Mission Center replaced by GNOME
-System Monitor" below). This pin landed in the same snosi change as the
-`gnome-system-monitor` package
-([frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280)): an
-image must not show a menu item whose program is missing. snosi's
+System Monitor" below). [frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280)
+added the `gnome-system-monitor` package and pinned `c194ee6` together so
+that the menu would not launch a missing program.
+[frostyard/snosi#1373](https://github.com/frostyard/snosi/pull/1373) moved
+the pin to `67184661`. snosi's
 `check-dependencies` workflow opens a pin update to the newest commit on
 `main`; it needs no tag or release. snosi's
 `shared/snow/scripts/build/logomenu.chroot` extracts the whole source archive into
@@ -59,7 +61,7 @@ earlier fork-only commits predate this merge and are not itemized here — see
 | `af89eab` | Add option for symbolic icon, add bold brew menu entry | Adds `Resources/frostyard-symbolic.svg` as an icon choice (Frostyard branding); adds a "Bold Brew" menu entry (`menu-button-bold-brew`, default `/usr/bin/bbrew-helper`), a Frostyard/uBlue-specific app. |
 | `7a13538` | fix: Correct command for bold brew | Changes the Bold Brew default from `/usr/bin/bbrew-helper` to `/usr/bin/ptyxis -s -T 'Bold Brew' -- /usr/bin/bbrew-helper` (runs it inside a titled Ptyxis terminal tab rather than directly). |
 | `a09c142` | chore: Update compiled schemas | Recompiles `schemas/gschemas.compiled`; no source change. |
-| `ae0ea46` | feat: Use symbolic icon by default | Flips `symbolic-icon` default to `true` and changes the icon-image default — the last extension change of these 12; the pinned commit `c194ee6` adds one more, `f069f28` (see "Mission Center replaced by GNOME System Monitor" below). |
+| `ae0ea46` | feat: Use symbolic icon by default | Flips `symbolic-icon` default to `true` and changes the icon-image default — the last extension change of these 12; the System Monitor merge `c194ee6` adds one more, `f069f28` (see "Mission Center replaced by GNOME System Monitor" below). |
 
 Frostyard additions in summary: a `frostyard.svg`/`frostyard-symbolic.svg`
 branded icon, and menu wiring for uBlue-adjacent tooling (Bazaar, Bold Brew,
@@ -84,31 +86,42 @@ menu-button-system-monitor`) when snosi removes the helper.
 
 ## How far upstream has moved
 
-Since the fork point, upstream added 21 further commits the fork lacks,
-most recently `0afd438` ("chore(metadata): bump version to 25.2",
-2026-09-28). Notably:
+Since the fork point, upstream added 21 commits not in the fork's history,
+through `0afd438` ("chore(metadata): bump version to 25.2", 2026-09-28).
+The fork adapts some of these fixes without merging the upstream commits:
 
 - `e2a2034` "metadata: support GNOME 50" and `021e9d7` "version: bump
-  version to 25.0", which adds GNOME 51 — the fork's `metadata.json` still
+  version to 25.0", which adds GNOME 51 — the pinned `metadata.json`
   lists `"shell-version": ["46", "47", "48", "49"]` (`version` 36,
   `version-name` "24.2"), unchanged since the fork point; upstream's is now
-  `["49", "50", "51"]` (`version` 45, `version-name` "25.2"). The fork has
-  not picked up GNOME Shell 50 or 51 support.
+  `["49", "50", "51"]` (`version` 45, `version-name` "25.2"). The fork adds
+  `51` without removing `46`–`49`; `50` remains unlisted and untested.
 - `9c1872a` "fix(forcequit): port upstream GNOME 50 fixes and guard against
-  killing the shell" — a Force Quit fix the fork lacks. The fork hides
-  Force Quit by default (`93ed9bb`), but users can turn it on.
+  killing the shell" — adapted in the fork. Force Quit uses Shell 51's
+  actor cursor API when available and the older display cursor API otherwise.
+  It releases the modal grab on exit or disable and ignores shell, desktop
+  and dock windows and windows without a known process. The obsolete
+  `display_module.js` was removed. Force Quit is still hidden by default
+  (`93ed9bb`).
 - `b8f5bac` "menu click type to open activities not working" and `aab9ae4`
-  "fix issue with clickGesture null" — two functional bug fixes the fork
-  lacks.
+  "fix issue with clickGesture null" — adapted in the fork. The configured
+  Activities click (middle by default) takes precedence over opening the menu,
+  including on Shells without the panel button's `ClickGesture`.
 - `46c15fd` "fix ego concern with disable" — an extensions.gnome.org
   compliance fix the fork lacks.
 - `be13867`/`6448db6` — a new CachyOS logo added upstream.
 - Several translation-only commits (Swedish, Polish, Georgian) and
   version/metadata bumps with no functional content for Frostyard.
 
-No fork commit narrows or removes upstream's existing shell-version support;
-the gap is entirely upstream fixes and GNOME 50 and 51 support the fork has
-not replayed.
+The fork keeps the Shell versions it already declared. It does not claim
+upstream's GNOME 50 support or include all other upstream fixes.
+
+## Fork-only CI
+
+The fork adds `.github/workflows/ci.yml` to provide the check required by
+Frostyard's pull request gate. It builds the extension package and verifies
+that strict schema compilation matches the committed `gschemas.compiled`.
+This workflow is the sole exception to the rule against new `.github/` files.
 
 ## Why the fork exists
 
@@ -121,8 +134,9 @@ issue or discussion is on record. Unknown, not guessed.
 Frostyard-specific app wiring, branding and default changes (the 22 fork-only
 commits through `ae0ea46`, 12 of them itemized above), none of which touch
 `metadata.json` or shell-version support, so they are low-risk to replay on
-top of a newer upstream commit once someone verifies behavior under GNOME
-50 and 51. Switching Snow to unmodified upstream is not recommended now: upstream
+top of a newer upstream commit once someone verifies the rebased extension
+on the Shell versions Snow ships. Switching Snow to unmodified upstream is not
+recommended now: upstream
 has none of the Frostyard menu entries the fork currently ships (Bold Brew,
 Bazaar branding, Ptyxis, Azure VPN wiring), so switching
 would drop functionality Snow currently ships.
@@ -137,10 +151,13 @@ upstream. The README standard
 ([ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md),
 [spec](https://github.com/frostyard/core/blob/main/docs/specs/readme.md))
 asks a fork only for 1 line at the top of `README.md` that links this file.
-Do not add baseline files here (`AGENTS.md`, `docs/`, `mise.toml`, new
+Do not add baseline files here (`AGENTS.md`, `docs/`, `mise.toml`, or new
 files in `.github/`): they diverge from upstream, and snosi's build extracts
 the whole tree into the image's extension directory, so they would ship to
-users.
+users. The only exception is `.github/workflows/ci.yml`, which supplies the
+CI check required by the pull request gate. When snosi moves the pin to
+include this workflow, that pin update should exclude `.github/` from the
+image's extension directory.
 
 ## Keeping this file current
 
