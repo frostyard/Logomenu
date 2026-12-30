@@ -7,39 +7,25 @@ actions. Snow (via snosi) builds this extension from a pinned commit of this for
 ## Fork point
 
 The shared base with upstream is commit `fd37eb3331e87307c4f44440016af6eefa937d27`
-("Merge pull request #114 from Nixie24/main", 2026-02-13) — the merge-base of
-the snosi-pinned commit and upstream's `main`. Frostyard's divergence did not
-begin there, though: `git log 6718466 --not upstream/main` lists the fork-only
-commits through the pin: 22 up to `ae0ea46`; then documentation-only commits
-from `a3c8baa` (which adds this document) to `8927224`; then the System Monitor
-change and its documentation update. The GNOME Shell 51 support changes are
-later than this pin, not part of the Snow build that uses it. Of the
-22, ten precede the `39f262e` merge listed below (early menu
-additions such as ChairLift, Distroshelf, Warehouse, Intune/Edge/VSCode
-options, and a compiled-schema commit), then `39f262e` re-merges the upstream
-state at the fork point, followed by 11 more Frostyard-authored commits ending
-at `ae0ea469beaa7ce0cdc1fb8be26fc50c13d4fcbf`. The table below lists only the
-12 commits from `39f262e` onward; the ten earlier ones are not itemized here
-but are part of the fork's total divergence.
+("Merge pull request #114 from Nixie24/main", 2026-02-13). Frostyard's divergence
+did not begin there, though. Of the 22 fork-only commits through `ae0ea46`, ten
+precede the `39f262e` merge listed below (early menu additions such as ChairLift,
+Distroshelf, Warehouse, Intune/Edge/VSCode options, and a compiled-schema commit).
+Then `39f262e` re-merges the upstream state at the fork point, followed by 11
+more Frostyard-authored commits ending at `ae0ea469beaa7ce0cdc1fb8be26fc50c13d4fcbf`.
+The table below lists only those 12 commits from `39f262e` onward.
 
-## Pinned commit
+## Snow pin
 
-snosi's `shared/download/image-checksums.json` pins
-`67184661da1d25e3e3fba7acfad1e434e3e92063`, a documentation-only update
-following the System Monitor change. Its extension code, metadata and
-schemas are the same as at `f069f28` ("fix: launch GNOME System Monitor
-from the menu again"), so the pinned commit shows "System Monitor" and
-launches `gnome-system-monitor` (see "Mission Center replaced by GNOME
-System Monitor" below). [frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280)
-added the `gnome-system-monitor` package and pinned `c194ee6` together so
-that the menu would not launch a missing program.
-[frostyard/snosi#1373](https://github.com/frostyard/snosi/pull/1373) moved
-the pin to `67184661`. snosi's
-`check-dependencies` workflow opens a pin update to the newest commit on
-`main`; it needs no tag or release. snosi's
-`shared/snow/scripts/build/logomenu.chroot` extracts the whole source archive into
-`/usr/share/gnome-shell/extensions/logomenu@aryan_k/`, so a new pin also
-copies the new documentation files into the image.
+The `logomenu` entry in snosi's
+[`shared/download/image-checksums.json`](https://github.com/frostyard/snosi/blob/main/shared/download/image-checksums.json)
+records the commit used by Snow image builds from that snosi revision.
+snosi's `check-dependencies` workflow proposes a pin update when the fork's
+`main` moves; it needs no tag or release. snosi's
+`shared/snow/scripts/build/logomenu.chroot` extracts the pinned source archive into
+`/usr/share/gnome-shell/extensions/logomenu@aryan_k/`, excluding `.github/`.
+Documentation in the archive is copied into the image when the pin is updated
+and Snow is rebuilt.
 
 ## Commits Frostyard added from the `39f262e` merge onward
 
@@ -68,8 +54,7 @@ branded icon, and menu wiring for uBlue-adjacent tooling (Bazaar, Bold Brew,
 Ptyxis, Azure VPN, Edge, VSCode helpers) that upstream does not have. ChairLift, Warehouse and Intune menu items were also added by the
 fork's earlier (pre-`39f262e`) commits, then ChairLift and Warehouse were
 removed again by `626ef31`, and Intune's menu item was removed by the same
-commit (its helper function remains as unused dead code). The pinned commit
-therefore ships none of ChairLift, Warehouse or Intune as menu items.
+commit (its helper function remains as unused dead code).
 
 ## Mission Center replaced by GNOME System Monitor
 
@@ -84,6 +69,10 @@ user who set their own command keeps it. A user who typed
 the key (`gsettings reset org.gnome.shell.extensions.logo-menu
 menu-button-system-monitor`) when snosi removes the helper.
 
+[frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280) added the
+`gnome-system-monitor` package alongside the Logomenu update so the menu would
+not launch a missing program.
+
 ## How far upstream has moved
 
 Since the fork point, upstream added 21 commits not in the fork's history,
@@ -91,11 +80,9 @@ through `0afd438` ("chore(metadata): bump version to 25.2", 2026-09-28).
 The fork adapts some of these fixes without merging the upstream commits:
 
 - `e2a2034` "metadata: support GNOME 50" and `021e9d7` "version: bump
-  version to 25.0", which adds GNOME 51 — the pinned `metadata.json`
-  lists `"shell-version": ["46", "47", "48", "49"]` (`version` 36,
-  `version-name` "24.2"), unchanged since the fork point; upstream's is now
-  `["49", "50", "51"]` (`version` 45, `version-name` "25.2"). The fork adds
-  `51` without removing `46`–`49`; `50` remains unlisted and untested.
+  version to 25.0", which adds GNOME 51. At `0afd438`, upstream lists
+  `"shell-version": ["49", "50", "51"]` (`version` 45, `version-name` "25.2").
+  The fork adds `51` without removing `46`–`49`; `50` remains unlisted and untested.
 - `9c1872a` "fix(forcequit): port upstream GNOME 50 fixes and guard against
   killing the shell" — adapted in the fork. Force Quit uses Shell 51's
   actor cursor API when available and the older display cursor API otherwise.
@@ -136,10 +123,8 @@ commits through `ae0ea46`, 12 of them itemized above), none of which touch
 `metadata.json` or shell-version support, so they are low-risk to replay on
 top of a newer upstream commit once someone verifies the rebased extension
 on the Shell versions Snow ships. Switching Snow to unmodified upstream is not
-recommended now: upstream
-has none of the Frostyard menu entries the fork currently ships (Bold Brew,
-Bazaar branding, Ptyxis, Azure VPN wiring), so switching
-would drop functionality Snow currently ships.
+recommended now: upstream lacks the fork's Bold Brew, Bazaar branding, Ptyxis,
+and Azure VPN menu wiring.
 
 ## Repository baseline
 
@@ -152,20 +137,16 @@ upstream. The README standard
 [spec](https://github.com/frostyard/core/blob/main/docs/specs/readme.md))
 asks a fork only for 1 line at the top of `README.md` that links this file.
 Do not add baseline files here (`AGENTS.md`, `docs/`, `mise.toml`, or new
-files in `.github/`): they diverge from upstream, and snosi's build extracts
-the whole tree into the image's extension directory, so they would ship to
-users. The only exception is `.github/workflows/ci.yml`, which supplies the
-CI check required by the pull request gate. When snosi moves the pin to
-include this workflow, that pin update should exclude `.github/` from the
-image's extension directory.
+files in `.github/`): they diverge from upstream, and snosi's build copies
+files other than `.github/` into the image's extension directory. The only
+exception is `.github/workflows/ci.yml`, which supplies the CI check required
+by the pull request gate and is excluded from the installed extension by snosi.
 
 ## Keeping this file current
 
-When snosi's pin or this fork's `main` changes, update the "Pinned commit"
-section and every other line that names the pinned commit, the last commit
-that changes the extension, or a commit count. Check the facts with:
+Look up the Snow pin in snosi rather than copying its SHA here. When the fork
+changes, review the fork history and upstream comparison with:
 
-- the `logomenu` entry in snosi's `shared/download/image-checksums.json`;
 - `git log --oneline origin/main --not upstream/main` (fork-only commits);
 - `git rev-list --count origin/main..upstream/main` (upstream commits the
   fork lacks).
