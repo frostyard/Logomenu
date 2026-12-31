@@ -205,5 +205,41 @@ msgstr ""
 "Lásd a %sGNU General Public License 2-es verziót vagy későbbit%s a "
 "részletekért."
 
+#: extension.js:91
+msgid "All Apps"
+msgstr "Alkalmazás rács"
+
+#: extension.js:96
+msgid "Snow Manager"
+msgstr ""
+
+#: extension.js:99
+msgid "Settings"
+msgstr "Beállítások"
+
+#: extension.js:107 extension.js:109 PrefsLib/adw.js:294
+msgid "App Store"
+msgstr ""
+
+#: extension.js:113
+msgid "Files"
+msgstr "Fájlok"
+
+#: extension.js:116
+msgid "Microsoft Edge"
+msgstr ""
+
+#: extension.js:117 PrefsLib/adw.js:330
+msgid "Visual Studio Code"
+msgstr ""
+
+#: extension.js:118
+msgid "Azure VPN Client"
+msgstr ""
+
+#: extension.js:146
+msgid "Help"
+msgstr "Súgó"
+
 #~ msgid "Software Center..."
 #~ msgstr "Alkalmazás Áruház"
