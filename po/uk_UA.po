@@ -202,3 +202,39 @@ msgstr "Ця програма постачається без жодних га�
 #, javascript-format
 msgid "See the %sGNU General Public License, version 2 or later%s for details."
 msgstr "Докладніше дивіться %sGNU General Public License, версії 2 або новіше%s."
+
+#: extension.js:91
+msgid "All Apps"
+msgstr "Програми"
+
+#: extension.js:96
+msgid "Snow Manager"
+msgstr ""
+
+#: extension.js:99
+msgid "Settings"
+msgstr "Параметри"
+
+#: extension.js:107 extension.js:109 PrefsLib/adw.js:294
+msgid "App Store"
+msgstr ""
+
+#: extension.js:113
+msgid "Files"
+msgstr "Файли"
+
+#: extension.js:116
+msgid "Microsoft Edge"
+msgstr ""
+
+#: extension.js:117 PrefsLib/adw.js:330
+msgid "Visual Studio Code"
+msgstr ""
+
+#: extension.js:118
+msgid "Azure VPN Client"
+msgstr ""
+
+#: extension.js:146
+msgid "Help"
+msgstr ""
