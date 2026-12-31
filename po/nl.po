@@ -237,7 +237,7 @@ msgstr ""
 
 #: extension.js:146
 msgid "Help"
-msgstr ""
+msgstr "Hulp"
 
 #~ msgid "Software Center..."
 #~ msgstr "Softwarecentrum…"

@@ -242,7 +242,7 @@ msgstr ""
 
 #: extension.js:146
 msgid "Help"
-msgstr ""
+msgstr "帮助"
 
 #~ msgid "Software Center..."
 #~ msgstr "软件中心"

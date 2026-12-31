@@ -238,7 +238,7 @@ msgstr ""
 
 #: extension.js:146
 msgid "Help"
-msgstr ""
+msgstr "도움말"
 
 #~ msgid "Software Center..."
 #~ msgstr "소프트웨어..."
