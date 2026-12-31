@@ -23,14 +23,14 @@
 
     <key type="s" name="menu-button-extensions-app">
       <default>"com.mattjakeman.ExtensionManager.desktop"</default>
-      <summary>Preffered Extensions app</summary>
-      <description>Change to preffered Extensions app.</description>
+      <summary>Preferred Extensions app (legacy)</summary>
+      <description>Legacy setting; no longer used by the menu.</description>
     </key>
 
     <key type="s" name="menu-button-software-center">
       <default>"/usr/libexec/bazaar-helper"</default>
-      <summary>Menu Button Software Center</summary>
-      <description>Change the Menu Button Software Center.</description>
+      <summary>App Store command</summary>
+      <description>Set the App Store command. The default opens the installed Bazaar app.</description>
     </key>
 
     <key type="s" name="menu-button-terminal">
@@ -71,8 +71,8 @@
 
     <key type="b" name="hide-softwarecentre">
       <default>false</default>
-      <summary>Toggle Software Centre option visibility</summary>
-      <description>Toggle Software Centre option visibility.</description>
+      <summary>Toggle App Store visibility</summary>
+      <description>Toggle App Store visibility.</description>
     </key>
 
     <key type="b" name="show-activities-button">
@@ -96,14 +96,14 @@
 
     <key type="s" name="menu-button-system-monitor">
       <default>"gnome-system-monitor"</default>
-      <summary>Menu System Monitor</summary>
-      <description>Change the Menu System Monitor.</description>
+      <summary>Menu System Monitor (legacy)</summary>
+      <description>Legacy setting; no longer used by the menu.</description>
     </key>
 
     <key type="s" name="menu-button-distroshelf">
       <default>"/usr/libexec/distroshelf-helper"</default>
-      <summary>Menu DistroShelf</summary>
-      <description>Change the Menu DistroShelf.</description>
+      <summary>Menu DistroShelf (legacy)</summary>
+      <description>Legacy setting; no longer used by the menu.</description>
     </key>
 
     <key type="s" name="menu-button-vscode">
@@ -126,8 +126,8 @@
 
     <key type="s" name="menu-button-bold-brew">
       <default>"/usr/bin/ptyxis -s -T 'Bold Brew' -- /usr/bin/bbrew-helper"</default>
-      <summary>Menu Bold Brew</summary>
-      <description>Change the Menu Bold Brew.</description>
+      <summary>Menu Bold Brew (legacy)</summary>
+      <description>Legacy setting; no longer used by the menu.</description>
     </key>
   </schema>
 

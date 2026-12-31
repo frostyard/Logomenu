@@ -49,29 +49,39 @@ earlier fork-only commits predate this merge and are not itemized here — see
 | `a09c142` | chore: Update compiled schemas | Recompiles `schemas/gschemas.compiled`; no source change. |
 | `ae0ea46` | feat: Use symbolic icon by default | Flips `symbolic-icon` default to `true` and changes the icon-image default — the last extension change of these 12; the System Monitor merge `c194ee6` adds one more, `f069f28` (see "Mission Center replaced by GNOME System Monitor" below). |
 
-Frostyard additions in summary: a `frostyard.svg`/`frostyard-symbolic.svg`
-branded icon, and menu wiring for uBlue-adjacent tooling (Bazaar, Bold Brew,
-Ptyxis, Azure VPN, Edge, VSCode helpers) that upstream does not have. ChairLift, Warehouse and Intune menu items were also added by the
-fork's earlier (pre-`39f262e`) commits, then ChairLift and Warehouse were
-removed again by `626ef31`, and Intune's menu item was removed by the same
-commit (its helper function remains as unused dead code).
+These changes added Frostyard's `frostyard.svg`/`frostyard-symbolic.svg`
+branding and wiring for Bazaar, Bold Brew, Ptyxis, Azure VPN, Edge and VS Code.
+Earlier commits added ChairLift, Warehouse and Intune entries; `626ef31`
+removed them.
 
 ## Mission Center replaced by GNOME System Monitor
 
-The `io.missioncenter.MissionCenter` Flatpak no longer works on Snow, so the
-menu goes back to upstream's System Monitor item. The item's label is
-"System Monitor" again, and the default of `menu-button-system-monitor` is
-upstream's `gnome-system-monitor`, not `/usr/libexec/missioncenter-helper`.
-Both lines now match upstream, so this change removes divergence; the
-`schemas/gschemas.compiled` file is rebuilt to match. The key stays, so a
-user who set their own command keeps it. A user who typed
-`/usr/libexec/missioncenter-helper` by hand keeps that value and must reset
-the key (`gsettings reset org.gnome.shell.extensions.logo-menu
-menu-button-system-monitor`) when snosi removes the helper.
+When the `io.missioncenter.MissionCenter` Flatpak stopped working on Snow,
+`f069f28` restored the upstream System Monitor entry and changed the default
+of `menu-button-system-monitor` from `/usr/libexec/missioncenter-helper` to
+`gnome-system-monitor`. The accompanying Snow image change added the
+`gnome-system-monitor` package. The short Snow menu no longer includes this
+entry, but the schema key and any saved value remain.
 
-[frostyard/snosi#1280](https://github.com/frostyard/snosi/pull/1280) added the
-`gnome-system-monitor` package alongside the Logomenu update so the menu would
-not launch a missing program.
+## Short Snow menu
+
+The fork now opens Snow Manager, GNOME Settings, App Store, Files, Terminal,
+[Snow documentation](https://frostyard.org/docs/) and About. The default App
+Store command value remains `/usr/libexec/bazaar-helper` for compatibility;
+the menu treats it as a request to open an installed Bazaar desktop launcher
+without installing the app on click. Other configured commands still run as
+before if their executable is available.
+
+The settings for the removed Extension Manager, System Monitor, DistroShelf
+and Bold Brew entries stay in the schema for compatibility but no longer
+have preference controls or affect the menu. Power, lock, Activities, Force
+Quit and the optional Edge, VS Code and Azure VPN entries keep their existing
+settings.
+
+When updating the Snow pin to this menu, remove the forky image hook's
+obsolete terminal-label rewrite. Keep its terminal command and compatibility
+alias setup: the extension now says "Terminal" on both suites, but the image
+still chooses which terminal the command launches.
 
 ## How far upstream has moved
 
@@ -123,8 +133,8 @@ commits through `ae0ea46`, 12 of them itemized above), none of which touch
 `metadata.json` or shell-version support, so they are low-risk to replay on
 top of a newer upstream commit once someone verifies the rebased extension
 on the Shell versions Snow ships. Switching Snow to unmodified upstream is not
-recommended now: upstream lacks the fork's Bold Brew, Bazaar branding, Ptyxis,
-and Azure VPN menu wiring.
+recommended now: upstream lacks the Snow Manager and Help actions, Bazaar
+integration, Frostyard branding and the fork's optional app wiring.
 
 ## Repository baseline
 

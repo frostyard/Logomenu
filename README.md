@@ -4,11 +4,13 @@ This is Frostyard's fork of Logomenu; see [FROSTYARD.md](FROSTYARD.md) for
 how it differs from upstream.
 
 
+Upstream menu (the Snow menu differs):
+
 <img src="https://github.com/Aryan20/Logomenu/blob/main/screenshots/screenshot2.png" width=410>
 
 <br>
 
-## Preference window (Version 21)
+## Upstream preference window (Version 21)
 
 <img src="https://github.com/Aryan20/Logomenu/blob/main/screenshots/45_1.png" width=370>
 <img src="https://github.com/Aryan20/Logomenu/blob/main/screenshots/45_2.png" width=370>
@@ -25,24 +27,23 @@ Similar to the Apple Menu found on MacOS.
 Join the matrix room for the latest news and releases and/or for suggestions: [click here](https://matrix.to/#/#logo-menu:matrix.org)
 
 
-## Options include:
+## Snow menu
 
--About My System (opens a submenu in System Settings that shows info about your computer.)
+- **Snow Manager** opens the installed Snow Manager app.
+- **Settings** opens GNOME Settings.
+- **App Store** opens the installed Bazaar app with the default configuration.
+- **Files** opens Nautilus.
+- **Terminal** opens the configured terminal (Ptyxis on trixie, Igloo on forky).
+- **Help** opens [Snow documentation](https://frostyard.org/docs/) in your browser.
+- **About** opens GNOME Settings' system information panel.
 
-
--Activities (this menu does replace the Activities button, but this option does leave that functionality easily accessible.)
-
--App Grid (Opens GNOME app menu/grid)
-
--Software Center (labeled "Bazaar" in this fork, defaults to `/usr/libexec/bazaar-helper`; upstream calls it "Software Center" and defaults to `gnome-software`)
-
--Terminal (labeled "Ptyxis" in this fork, defaults to `ptyxis --new-window`; upstream calls it "Terminal" and defaults to `gnome-terminal`)
-
--Extensions (Quick access to all of your GNOME Extensions.)
-
--Force Quit App (run this and select the app you want to kill. Requires `xkill` )
-
--Power Options
+App entries require their desktop launcher or executable. You can still change
+or hide App Store, change the Terminal command, and configure Microsoft Edge,
+Visual Studio Code, and Azure VPN Client with your own launch commands. The
+Activities toggle and icon shortcut, Force Quit App, power and lock options are
+unchanged. App Grid is available through the GNOME overview, not the logo menu.
+Bold Brew, DistroShelf, Extension Manager and System Monitor are no longer in
+the menu; this change does not uninstall them.
 
 fork of [Tofu Menu by tofutech](https://github.com/tofutech/tofumenu)
 
