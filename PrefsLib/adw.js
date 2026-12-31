@@ -268,26 +268,6 @@ export const LogoMenuOptionsPage = GObject.registerClass(class LogoMenuOptionsWi
 
         menuButtonIconClickTypeRow.add_suffix(menuButtonIconClickTypeCombo);
 
-        // Extensions application choice
-
-        const extensionApp = this._settings.get_string('menu-button-extensions-app');
-        const extensionsAppRow = new Adw.ActionRow({
-            title: _('Preferred Extensions Application'),
-        });
-
-        const extensionsAppCombo = new Gtk.ComboBoxText({
-            valign: Gtk.Align.CENTER,
-        });
-        extensionsAppCombo.append('org.gnome.Extensions.desktop', _('GNOME Extensions'));
-        extensionsAppCombo.append('com.mattjakeman.ExtensionManager.desktop', _('Extensions Manager'));
-        extensionsAppCombo.set_active_id(extensionApp.toString());
-
-        extensionsAppCombo.connect('changed', () => {
-            this._settings.set_string('menu-button-extensions-app', extensionsAppCombo.get_active_id());
-        });
-
-        extensionsAppRow.add_suffix(extensionsAppCombo);
-
         // Choose Terminal
 
         const menuButtonTerminalRow = new Adw.ActionRow({
@@ -308,10 +288,10 @@ export const LogoMenuOptionsPage = GObject.registerClass(class LogoMenuOptionsWi
 
         menuButtonTerminalRow.add_suffix(changeTerminalInput);
 
-        // Change Software Center and build it's option in prefs
+        // App Store command
 
         const softwareCentreRow = new Adw.ActionRow({
-            title: _('Software Center'),
+            title: _('App Store'),
         });
         const currentSoftwareCenter = this._settings.get_string('menu-button-software-center');
 
@@ -325,24 +305,6 @@ export const LogoMenuOptionsPage = GObject.registerClass(class LogoMenuOptionsWi
         });
 
         softwareCentreRow.add_suffix(changeSoftwareCenterInput);
-
-        // Change System Monitor and build it's option in prefs
-
-        const systemMonitorRow = new Adw.ActionRow({
-            title: _('System Monitor'),
-        });
-        const currentSystemMonitor = this._settings.get_string('menu-button-system-monitor');
-
-        const changeSystemMonitorInput = new Gtk.Entry({
-            valign: Gtk.Align.CENTER,
-        });
-
-        changeSystemMonitorInput.set_text(currentSystemMonitor);
-        changeSystemMonitorInput.connect('changed', () => {
-            this._settings.set_string('menu-button-system-monitor', changeSystemMonitorInput.get_text());
-        });
-
-        systemMonitorRow.add_suffix(changeSystemMonitorInput);
 
         // Change Edge and build it's option in prefs
 
@@ -398,24 +360,6 @@ export const LogoMenuOptionsPage = GObject.registerClass(class LogoMenuOptionsWi
 
         azureVPNRow.add_suffix(changeAzureVPNInput);
 
-        // Change Bold Brew and build it's option in prefs
-
-        const boldBrewRow = new Adw.ActionRow({
-            title: _('Bold Brew'),
-        });
-        const currentBoldBrew = this._settings.get_string('menu-button-bold-brew');
-
-        const changeBoldBrewInput = new Gtk.Entry({
-            valign: Gtk.Align.CENTER,
-        });
-
-        changeBoldBrewInput.set_text(currentBoldBrew);
-        changeBoldBrewInput.connect('changed', () => {
-            this._settings.set_string('menu-button-bold-brew', changeBoldBrewInput.get_text());
-        });
-
-        boldBrewRow.add_suffix(changeBoldBrewInput);
-
         // Power Options
         const showPowerOptionsRow = new Adw.ActionRow({
             title: _('Enable Power Options'),
@@ -464,9 +408,9 @@ export const LogoMenuOptionsPage = GObject.registerClass(class LogoMenuOptionsWi
 
         lockScreenOptionRow.add_suffix(showLockScreenSwitch);
 
-        // Toggle Software centre option and build it's option in prefs
+        // App Store visibility
         const softwareCentreOptionRow = new Adw.ActionRow({
-            title: _('Hide Software Centre option'),
+            title: _('Hide App Store option'),
         });
 
         const hideSoftwareCentreSwitch = new Gtk.Switch({
@@ -514,14 +458,11 @@ export const LogoMenuOptionsPage = GObject.registerClass(class LogoMenuOptionsWi
 
         // Pref Group
         prefGroup1.add(menuButtonIconClickTypeRow);
-        prefGroup1.add(extensionsAppRow);
         prefGroup1.add(menuButtonTerminalRow);
         prefGroup1.add(softwareCentreRow);
-        prefGroup1.add(systemMonitorRow);
         prefGroup1.add(edgeRow);
         prefGroup1.add(vscodeRow);
         prefGroup1.add(azureVPNRow);
-        prefGroup1.add(boldBrewRow);
 
         prefGroup2.add(showPowerOptionsRow);
         prefGroup2.add(forceQuitOptionrow);

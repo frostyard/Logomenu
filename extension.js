@@ -16,14 +16,6 @@ import * as Selection from './selection.js';
 
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const MenuItem = GObject.registerClass(
-class LogoMenuMenuItem extends PopupMenu.PopupMenuItem {
-    _init(name, activateFunction) {
-        super._init(name);
-        this.connect('activate', () => activateFunction());
-    }
-});
-
 const MenuButton = GObject.registerClass(
 class LogoMenuMenuButton extends PanelMenu.Button {
     _init(extension) {
@@ -49,15 +41,16 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         this.add_child(this.icon);
 
         // Menu
-        this._settings.connectObject('changed::hide-softwarecentre', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::show-power-options', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::hide-forcequit', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::show-lockscreen', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::show-activities-button', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::menu-button-vscode', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::menu-button-edge', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::menu-button-azurevpn', () => this._displayMenuItems(), this);
-        this._settings.connectObject('changed::menu-button-bold-brew', () => this._displayMenuItems(), this);
+        for (const key of [
+            'hide-softwarecentre', 'show-power-options', 'hide-forcequit',
+            'show-lockscreen', 'show-activities-button', 'menu-button-terminal',
+            'menu-button-software-center', 'menu-button-edge', 'menu-button-vscode',
+            'menu-button-azurevpn',
+        ]) {
+            this._settings.connectObject(`changed::${key}`, () => this._displayMenuItems(), this);
+        }
+        this._appSystem = Shell.AppSystem.get_default();
+        this._appSystem.connectObject('installed-changed', () => this._displayMenuItems(), this);
         this._displayMenuItems();
 
         // GNOME 50+ otherwise consumes pointer events in the parent's ClickGesture.
@@ -65,8 +58,25 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         this.connect('destroy', () => this._selection?.stop());
     }
 
-    _addItem(item) {
-        this.menu.addMenuItem(item);
+    _addDesktopApp(name, id) {
+        const app = this._appSystem.lookup_app(id);
+        if (app)
+            this.menu.addAction(name, () => app.activate());
+    }
+
+    _addCommandItem(name, commandLine) {
+        if (!commandLine.trim())
+            return;
+
+        let argv;
+        try {
+            [, argv] = GLib.shell_parse_argv(commandLine);
+        } catch {
+            // Preferences can contain an incomplete command while being edited.
+            return;
+        }
+        if (argv[0] && GLib.find_program_in_path(argv[0]))
+            this.menu.addAction(name, () => Util.spawn(argv));
     }
 
     _displayMenuItems() {
@@ -75,69 +85,68 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         const showLockScreen = this._settings.get_boolean('show-lockscreen');
         const showSoftwareCenter = !this._settings.get_boolean('hide-softwarecentre');
         const showActivitiesButton = this._settings.get_boolean('show-activities-button');
-        const showEdgeButton = this._settings.get_string('menu-button-edge') != "";
-        const showVSCodeButton = this._settings.get_string('menu-button-vscode') != "";
-        const showAzureVPNButton = this._settings.get_string('menu-button-azurevpn') != "";
-        const showBoldBrew = this._settings.get_string('menu-button-bold-brew') != "";
 
         this.menu.removeAll();
 
+        this.menu.addAction(_('All Apps'), () => this._showAppGrid());
+
         if (showActivitiesButton)
-            this._addItem(new MenuItem(_('Activities'), () => this._overviewToggle()));
+            this.menu.addAction(_('Activities'), () => this._overviewToggle());
 
-        this._addItem(new MenuItem(_('App Grid'), () => this._showAppGrid()));
-        this._addItem(new MenuItem(_('Files'), () => this._openNautilus()));
-        this._addItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._addDesktopApp(_('Snow Manager'), 'org.frostyard.ChairLift.desktop');
+        const hasSettings = GLib.find_program_in_path('gnome-control-center');
+        if (hasSettings)
+            this.menu.addAction(_('Settings'), () => Util.spawn(['gnome-control-center']));
 
-        if (showEdgeButton)
-            this._addItem(new MenuItem(_('Microsoft Edge'), () => this._openEdge()));
+        // Read the command even when hidden so Gio.Settings emits its change signal.
+        const storeCommand = this._settings.get_string('menu-button-software-center');
+        if (showSoftwareCenter) {
+            if (storeCommand.trim() === '/usr/libexec/bazaar-helper') {
+                // The old default helper installs Bazaar if missing. Only launch
+                // an installed copy here (including a per-user installation).
+                this._addDesktopApp(_('App Store'), 'io.github.kolunmi.Bazaar.desktop');
+            } else {
+                this._addCommandItem(_('App Store'), storeCommand);
+            }
+        }
 
-        if (showVSCodeButton)
-            this._addItem(new MenuItem(_('Visual Studio Code'), () => this._openVSCode()));
+        this._addCommandItem(_('Files'), 'nautilus');
+        this._addCommandItem(_('Terminal'), this._settings.get_string('menu-button-terminal'));
 
-        if (showAzureVPNButton)
-            this._addItem(new MenuItem(_('Azure VPN Client'), () => this._openAzureVPN()));
-
-        if (showEdgeButton || showVSCodeButton || showAzureVPNButton)
-            this._addItem(new PopupMenu.PopupSeparatorMenuItem());
-
-        if (showSoftwareCenter)
-            this._addItem(new MenuItem(_('Bazaar'), () => this._openSoftwareCenter()));
-
-        if (showBoldBrew)
-            this._addItem(new MenuItem(_('Bold Brew'), () => this._openBoldBrew()));
-
-        this._addItem(new MenuItem(_('Extension Manager'), () => this._openExtensionsApp()));
-
-        this._addItem(new PopupMenu.PopupSeparatorMenuItem());
-
-        this._addItem(new MenuItem(_('System Monitor'), () => this._openSystemMonitor()));
-        this._addItem(new MenuItem(_('Ptyxis'), () => this._openTerminal()));
-        this._addItem(new MenuItem(_('DistroShelf'), () => this._openDistroShelf()));
+        this._addCommandItem(_('Microsoft Edge'), this._settings.get_string('menu-button-edge'));
+        this._addCommandItem(_('Visual Studio Code'), this._settings.get_string('menu-button-vscode'));
+        this._addCommandItem(_('Azure VPN Client'), this._settings.get_string('menu-button-azurevpn'));
 
         if (showForceQuit) {
-            this._addItem(new PopupMenu.PopupSeparatorMenuItem());
-            this._addItem(new MenuItem(_('Force Quit App'), () => this._forceQuit()));
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            this.menu.addAction(_('Force Quit App'), () => this._forceQuit());
         }
 
         if (showPowerOptions) {
-            this._addItem(new PopupMenu.PopupSeparatorMenuItem());
-            this._addItem(new MenuItem(_('Sleep'), () => this._sleep()));
-            this._addItem(new MenuItem(_('Restart...'), () => this._restart()));
-            this._addItem(new MenuItem(_('Shut Down...'), () => this._shutdown()));
-            this._addItem(new PopupMenu.PopupSeparatorMenuItem());
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            this.menu.addAction(_('Sleep'), () => this._sleep());
+            this.menu.addAction(_('Restart...'), () => this._restart());
+            this.menu.addAction(_('Shut Down...'), () => this._shutdown());
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
             if (showLockScreen)
-                this._addItem(new MenuItem(_('Lock Screen'), () => this._lockScreen()));
+                this.menu.addAction(_('Lock Screen'), () => this._lockScreen());
 
-            this._addItem(new MenuItem(_('Log Out...'), () => this._logOut()));
+            this.menu.addAction(_('Log Out...'), () => this._logOut());
         } else if (!showPowerOptions && showLockScreen) {
-            this._addItem(new PopupMenu.PopupSeparatorMenuItem());
-            this._addItem(new MenuItem(_('Lock Screen'), () => this._lockScreen()));
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            this.menu.addAction(_('Lock Screen'), () => this._lockScreen());
         }
 
-        this._addItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._addItem(new MenuItem(_('About My System'), () => this._aboutThisDistro()));
+        const browser = Gio.AppInfo.get_default_for_uri_scheme('https');
+        if (browser || hasSettings)
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        if (browser)
+            this.menu.addAction(_('Help'), () => Gio.AppInfo.launch_default_for_uri(
+                'https://frostyard.org/docs/', global.create_app_launch_context(0, -1)));
+        if (hasSettings)
+            this.menu.addAction(_('About'), () => this._aboutThisDistro());
     }
 
     vfunc_event(event) {
@@ -170,12 +179,17 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         }
     }
 
-    _systemPreferences() {
-        Util.spawn(['gnome-control-center']);
-    }
-
     _overviewToggle() {
         Main.overview.toggle();
+    }
+
+    _showAppGrid() {
+        // Release the menu grab before the overview tries to take its own.
+        this.menu.close();
+        if (Main.overview.visible)
+            Main.overview.dash.showAppsButton.checked = true;
+        else
+            Main.overview.showApps();
     }
 
     _sleep() {
@@ -198,77 +212,10 @@ class LogoMenuMenuButton extends PanelMenu.Button {
         Util.spawn(['gnome-session-quit', '--logout']);
     }
 
-    _showAppGrid() {
-        // Code snippet from - https://github.com/G-dH/custom-hot-corners-extended/blob/gdh/actions.js
-        // Pressing the apps btn before overview activation avoids icons animation in GS 3.36/3.38
-        Main.overview.dash.showAppsButton.checked = true;
-        // in 3.36 pressing the button is usualy enough to activate overview, but not always
-        Main.overview.show();
-        // pressing apps btn before overview has no effect in GS 40, so once again
-        Main.overview.dash.showAppsButton.checked = true;
-    }
-
     _forceQuit() {
         this._selection?.stop();
         this._selection = new Selection.SelectionWindow();
         this._selection.connect('stop', () => { this._selection = null; });
-    }
-
-    _openNautilus() {
-        Util.spawn(['nautilus']);
-    }
-
-    _openTerminal() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-terminal'));
-    }
-
-    _openDistroShelf() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-distroshelf'));
-    }
-
-    _openIntune() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-intune'));
-    }
-
-    _openVSCode() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-vscode'));
-    }
-
-    _openEdge() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-edge'));
-    }
-
-    _openAzureVPN() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-azurevpn'));
-    }
-
-    _openSoftwareCenter() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-software-center'));
-    }
-
-    _openBoldBrew() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-bold-brew'));
-    }
-
-    _openSystemMonitor() {
-        Util.trySpawnCommandLine(this._settings.get_string('menu-button-system-monitor'));
-    }
-
-    _openExtensionsApp() {
-        const appSys = Shell.AppSystem.get_default();
-        const extensionManagerChoice = this._settings.get_string('menu-button-extensions-app');
-        const extensionApp = appSys.lookup_app(extensionManagerChoice);
-        if (extensionApp) {
-            try {
-                extensionApp.launch(
-                    0,
-                    -1,
-                    Shell.AppLaunchGpu.APP_PREF
-                );
-            } catch (e) {
-                log(e);
-            }
-        }
     }
 
     setIconImage() {
