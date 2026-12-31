@@ -88,6 +88,8 @@ class LogoMenuMenuButton extends PanelMenu.Button {
 
         this.menu.removeAll();
 
+        this.menu.addAction(_('All Apps'), () => this._showAppGrid());
+
         if (showActivitiesButton)
             this.menu.addAction(_('Activities'), () => this._overviewToggle());
 
@@ -179,6 +181,15 @@ class LogoMenuMenuButton extends PanelMenu.Button {
 
     _overviewToggle() {
         Main.overview.toggle();
+    }
+
+    _showAppGrid() {
+        // Release the menu grab before the overview tries to take its own.
+        this.menu.close();
+        if (Main.overview.visible)
+            Main.overview.dash.showAppsButton.checked = true;
+        else
+            Main.overview.showApps();
     }
 
     _sleep() {

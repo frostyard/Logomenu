@@ -17,71 +17,75 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:92
-msgid "Activities"
+#: extension.js:91
+msgid "All Apps"
 msgstr ""
 
 #: extension.js:94
+msgid "Activities"
+msgstr ""
+
+#: extension.js:96
 msgid "Snow Manager"
 msgstr ""
 
-#: extension.js:97
+#: extension.js:99
 msgid "Settings"
 msgstr ""
 
-#: extension.js:105 extension.js:107 PrefsLib/adw.js:294
+#: extension.js:107 extension.js:109 PrefsLib/adw.js:294
 msgid "App Store"
 msgstr ""
 
-#: extension.js:111
+#: extension.js:113
 msgid "Files"
 msgstr ""
 
-#: extension.js:112 PrefsLib/adw.js:274
+#: extension.js:114 PrefsLib/adw.js:274
 msgid "Terminal"
 msgstr ""
 
-#: extension.js:114
+#: extension.js:116
 msgid "Microsoft Edge"
 msgstr ""
 
-#: extension.js:115 PrefsLib/adw.js:330
+#: extension.js:117 PrefsLib/adw.js:330
 msgid "Visual Studio Code"
 msgstr ""
 
-#: extension.js:116
+#: extension.js:118
 msgid "Azure VPN Client"
 msgstr ""
 
-#: extension.js:120
+#: extension.js:122
 msgid "Force Quit App"
 msgstr ""
 
-#: extension.js:125
+#: extension.js:127
 msgid "Sleep"
 msgstr ""
 
-#: extension.js:126
+#: extension.js:128
 msgid "Restart..."
 msgstr ""
 
-#: extension.js:127
+#: extension.js:129
 msgid "Shut Down..."
 msgstr ""
 
-#: extension.js:131 extension.js:136
+#: extension.js:133 extension.js:138
 msgid "Lock Screen"
 msgstr ""
 
-#: extension.js:133
+#: extension.js:135
 msgid "Log Out..."
 msgstr ""
 
-#: extension.js:144
+#: extension.js:146
 msgid "Help"
 msgstr ""
 
-#: extension.js:147 PrefsLib/adw.js:487 PrefsLib/adw.js:492
+#: extension.js:149 PrefsLib/adw.js:487 PrefsLib/adw.js:492
 msgid "About"
 msgstr ""
 

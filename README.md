@@ -29,6 +29,7 @@ Join the matrix room for the latest news and releases and/or for suggestions: [c
 
 ## Snow menu
 
+- **All Apps** opens GNOME's app grid.
 - **Snow Manager** opens the installed Snow Manager app.
 - **Settings** opens GNOME Settings.
 - **App Store** opens the installed Bazaar app with the default configuration.
@@ -37,11 +38,12 @@ Join the matrix room for the latest news and releases and/or for suggestions: [c
 - **Help** opens [Snow documentation](https://frostyard.org/docs/) in your browser.
 - **About** opens GNOME Settings' system information panel.
 
-App entries require their desktop launcher or executable. You can still change
-or hide App Store, change the Terminal command, and configure Microsoft Edge,
-Visual Studio Code, and Azure VPN Client with your own launch commands. The
-Activities toggle and icon shortcut, Force Quit App, power and lock options are
-unchanged. App Grid is available through the GNOME overview, not the logo menu.
+Entries that launch apps require their desktop launcher or executable. You can
+still change or hide App Store, change the Terminal command, and configure
+Microsoft Edge, Visual Studio Code, and Azure VPN Client with your own launch
+commands. The Activities toggle and icon shortcut, Force Quit App, power and
+lock options are unchanged.
+
 Bold Brew, DistroShelf, Extension Manager and System Monitor are no longer in
 the menu; this change does not uninstall them.
 

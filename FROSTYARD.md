@@ -65,8 +65,9 @@ entry, but the schema key and any saved value remain.
 
 ## Short Snow menu
 
-The fork now opens Snow Manager, GNOME Settings, App Store, Files, Terminal,
-[Snow documentation](https://frostyard.org/docs/) and About. The default App
+The Snow menu starts with All Apps, which opens GNOME's app grid, followed
+by Snow Manager, Settings, App Store, Files, Terminal, Help and About. Help
+opens the [Snow documentation](https://frostyard.org/docs/). The default App
 Store command value remains `/usr/libexec/bazaar-helper` for compatibility;
 the menu treats it as a request to open an installed Bazaar desktop launcher
 without installing the app on click. Other configured commands still run as
@@ -81,7 +82,8 @@ settings.
 When updating the Snow pin to this menu, remove the forky image hook's
 obsolete terminal-label rewrite. Keep its terminal command and compatibility
 alias setup: the extension now says "Terminal" on both suites, but the image
-still chooses which terminal the command launches.
+still chooses which terminal the command launches. Update app-grid wording in
+snosi's docs and tests to match the "All Apps" label in the same pin update.
 
 ## How far upstream has moved
 
